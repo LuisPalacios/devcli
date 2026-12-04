@@ -37,13 +37,24 @@ local act = wezterm.action
 
 local M = {}
 
-local select_all = act.Multiple {
-  act.ActivateCopyMode,
-  act.CopyMode 'MoveToScrollbackTop',
-  act.CopyMode { SetSelectionMode = 'Cell' },
-  act.CopyMode 'MoveToScrollbackBottom',
-  act.CopyMode 'MoveToEndOfLineContent',
-}
+-- Cmd+A: entra en modo copia con todo el historial seleccionado (Cmd+C lo
+-- copia, Esc sale). No vale act.Multiple: pasa a cada acción el panel de
+-- debajo y no la capa del modo copia que acaba de crear ActivateCopyMode,
+-- así que los CopyMode no hacen nada (WezTerm 20240203). window:perform_action
+-- sí la encuentra y espera a cada paso. ClearPattern quita la barra
+-- «Search: …» que quedaría de una búsqueda anterior.
+local select_all = wezterm.action_callback(function(window, pane)
+  window:perform_action(act.ActivateCopyMode, pane)
+  for _, step in ipairs {
+    'ClearPattern',
+    'MoveToScrollbackTop',
+    { SetSelectionMode = 'Cell' },
+    'MoveToScrollbackBottom',
+    'MoveToEndOfLineContent',
+  } do
+    window:perform_action(act.CopyMode(step), pane)
+  end
+end)
 
 -- ─── Igualado de paneles ───────────────────────────────────────────────────
 --

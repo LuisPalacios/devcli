@@ -123,7 +123,7 @@ Los códigos de estas teclas son los de la disposición española ISO. Con otra 
 | Cmd+Enter | Pantalla completa |
 | Cmd+F / Cmd+G / Cmd+Shift+G | Buscar / siguiente / anterior |
 | Cmd+K | Limpiar pantalla e historial |
-| Cmd+A | Seleccionar todo |
+| Cmd+A | Seleccionar todo el historial (en modo copia: Cmd+C copia, Esc sale) |
 | Cmd++ / Cmd+- / Cmd+0 | Tamaño de letra |
 | Cmd+↑ / ↓ | Subir / bajar una línea |
 | Cmd+Inicio / Fin | Principio / final del historial |
