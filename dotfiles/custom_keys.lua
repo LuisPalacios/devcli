@@ -5,23 +5,29 @@
 -- fichero si existe en la misma carpeta. El contrato es mínimo: devolver una
 -- tabla con una función apply(config). Aquí puedes poner TUS atajos.
 --
--- Lo que trae devcli de serie (bootstrap.ps1 -CustomKeys on, sólo Windows) es
--- la mitad WezTerm de la capa «teclado de PC como un Mac»: atajos de fábrica
--- de iTerm2 con Alt izquierdo en el papel de Cmd. La otra mitad es el mapa
--- de PowerToys Keyboard Manager, custom_keys.powertoys.json. Van en pareja:
+-- Lo que trae devcli de serie son los atajos de fábrica de iTerm2, con los
+-- mismos dedos en Windows y en macOS. Una sola tabla (abajo) dice qué hace
+-- cada atajo y cómo llega en cada sistema:
 --
---   • Dentro de WezTerm, PowerToys convierte Cmd+tecla en F13–F24 o
---     Shift+F13–F24 (teclas que el teclado no tiene), y la tabla de abajo da
---     una acción a cada una. Así no chocan con los caracteres de control
---     (Cmd+C nunca envía SIGINT) ni con los CTRL+SHIFT de wezterm.lua.
---   • Con PowerToys y sin este fichero, Cmd+C en WezTerm no hace nada.
---     Con este fichero y sin PowerToys, nunca llega ninguna F13–F24.
+--   • macOS (lo instala siempre bootstrap.sh; -k off lo deja de instalar):
+--     Cmd es SUPER, así que cada atajo se asigna directamente (SUPER+tecla).
+--     Sirve igual con un teclado de Mac que con uno de PC por Synergy si el
+--     Alt de ese teclado llega al Mac como Cmd.
+--   • Windows (bootstrap.ps1 -CustomKeys on): es la mitad WezTerm de la capa
+--     «teclado de PC como un Mac», con Alt izquierdo en el papel de Cmd. La
+--     otra mitad es el mapa de PowerToys Keyboard Manager,
+--     custom_keys.powertoys.json. Dentro de WezTerm, PowerToys convierte
+--     Cmd+tecla en F13–F24 o Shift+F13–F24 (teclas que el teclado no tiene)
+--     y esta tabla da una acción a cada una. Así no chocan con los caracteres
+--     de control (Cmd+C nunca envía SIGINT) ni con los CTRL+SHIFT de
+--     wezterm.lua. Con PowerToys y sin este fichero, Cmd+C en WezTerm no hace
+--     nada; con este fichero y sin PowerToys, nunca llega ninguna F13–F24.
 --
 -- Cómo personalizarlo:
 --   • Edítalo a tu gusto. devcli recuerda lo que desplegó y, si lo cambias,
---     no lo vuelve a pisar (te avisa; -CustomKeys force lo reescribe).
+--     no lo vuelve a pisar (te avisa; force lo reescribe con copia).
 --   • Para no usar nada, déjalo así:  return { apply = function() end }
---   • Fuera de Windows este módulo no hace nada (en macOS Cmd ya es SUPER).
+--   • En Linux este módulo no hace nada.
 --
 -- Mapa completo y limitaciones: docs/teclado-mac.md en el repo de devcli.
 -- ════════════════════════════════════════════════════════════════════════════
@@ -245,66 +251,106 @@ function M.close(window, pane)
   wezterm.time.call_after(0.25, check)
 end
 
--- ─── Tabla de atajos (contrato con custom_keys.powertoys.json) ─────────────
+-- ─── Tabla de atajos ───────────────────────────────────────────────────────
+--
+-- Cada fila es un atajo de iTerm2 y dice cómo llega en cada sistema:
+--   win → la tecla que envía PowerToys (contrato con custom_keys.powertoys.json:
+--         si añades una F aquí, añádela también en build-custom-keys.ps1).
+--   mac → el atajo tal cual, con Cmd = SUPER y Option = ALT.
+-- Una fila sin `mac` sólo existe en Windows.
 
-local keys = {
-  -- F13–F23: Cmd+C V T W N D Shift+D F G Shift+G K
-  { key = 'F13', action = act.CopyTo 'Clipboard' },
-  { key = 'F14', action = act.PasteFrom 'Clipboard' },
-  { key = 'F15', action = act.SpawnTab 'CurrentPaneDomain' },
-  { key = 'F16', action = wezterm.action_callback(M.close) },
-  { key = 'F17', action = act.SpawnWindow },
-  { key = 'F18', action = M.split_equal('x') },
-  { key = 'F19', action = M.split_equal('y') },
-  { key = 'F20', action = act.Search 'CurrentSelectionOrEmptyString' },
-  { key = 'F23', action = act.Multiple {
-      act.ClearScrollback 'ScrollbackAndViewport',
-      act.SendKey { key = 'L', mods = 'CTRL' },
-  } },
-  -- El resto de Cmd+letra no hace nada, como en iTerm2.
-  { key = 'F24', action = act.Nop },
+local function key(k, mods) return { key = k, mods = mods } end
 
-  -- Shift+F13–F24: Cmd+A Q, flechas, Cmd+Option+flechas, Cmd+[ y Cmd+]
-  { key = 'F13', mods = 'SHIFT', action = select_all },
-  { key = 'F14', mods = 'SHIFT', action = act.QuitApplication },
-  { key = 'F15', mods = 'SHIFT', action = act.ActivateTabRelative(-1) },
-  { key = 'F16', mods = 'SHIFT', action = act.ActivateTabRelative(1) },
-  { key = 'F17', mods = 'SHIFT', action = act.ScrollByLine(-1) },
-  { key = 'F18', mods = 'SHIFT', action = act.ScrollByLine(1) },
-  { key = 'F19', mods = 'SHIFT', action = act.ActivatePaneDirection 'Left' },
-  { key = 'F20', mods = 'SHIFT', action = act.ActivatePaneDirection 'Right' },
-  { key = 'F21', mods = 'SHIFT', action = act.ActivatePaneDirection 'Up' },
-  { key = 'F22', mods = 'SHIFT', action = act.ActivatePaneDirection 'Down' },
-  { key = 'F23', mods = 'SHIFT', action = act.ActivatePaneDirection 'Prev' },
-  { key = 'F24', mods = 'SHIFT', action = act.ActivatePaneDirection 'Next' },
+local clear_all = act.Multiple {
+  act.ClearScrollback 'ScrollbackAndViewport',
+  act.SendKey { key = 'L', mods = 'CTRL' },
+}
 
-  -- Estos llegan de PowerToys sin cambio.
-  { key = 'Enter', mods = 'ALT', action = act.ToggleFullScreen },
-  { key = 'Enter', mods = 'ALT|SHIFT', action = act.TogglePaneZoomState },
-  { key = 'LeftArrow', mods = 'CTRL|ALT', action = act.AdjustPaneSize { 'Left', 3 } },
-  { key = 'RightArrow', mods = 'CTRL|ALT', action = act.AdjustPaneSize { 'Right', 3 } },
-  { key = 'UpArrow', mods = 'CTRL|ALT', action = act.AdjustPaneSize { 'Up', 3 } },
-  { key = 'DownArrow', mods = 'CTRL|ALT', action = act.AdjustPaneSize { 'Down', 3 } },
-  { key = 'Home', mods = 'ALT', action = act.ScrollToTop },
-  { key = 'End', mods = 'ALT', action = act.ScrollToBottom },
-  { key = 'PageUp', mods = 'ALT', action = act.ScrollByPage(-1) },
-  { key = 'PageDown', mods = 'ALT', action = act.ScrollByPage(1) },
+local layer = {
+  -- Cmd+C V T W N D Shift+D F K  (Windows: F13–F20, F23)
+  { win = key 'F13', mac = key('c', 'SUPER'), action = act.CopyTo 'Clipboard' },
+  { win = key 'F14', mac = key('v', 'SUPER'), action = act.PasteFrom 'Clipboard' },
+  { win = key 'F15', mac = key('t', 'SUPER'), action = act.SpawnTab 'CurrentPaneDomain' },
+  { win = key 'F16', mac = key('w', 'SUPER'), action = wezterm.action_callback(M.close) },
+  { win = key 'F17', mac = key('n', 'SUPER'), action = act.SpawnWindow },
+  { win = key 'F18', mac = key('d', 'SUPER'), action = M.split_equal('x') },
+  { win = key 'F19', mac = key('d', 'SUPER|SHIFT'), action = M.split_equal('y') },
+  { win = key 'F20', mac = key('f', 'SUPER'), action = act.Search 'CurrentSelectionOrEmptyString' },
+  { win = key 'F23', mac = key('k', 'SUPER'), action = clear_all },
+  -- El resto de Cmd+letra no hace nada, como en iTerm2 (en macOS, ver mac_unused).
+  { win = key 'F24', action = act.Nop },
 
-  -- PowerToys los envía como Ctrl+tecla.
-  { key = '+', mods = 'CTRL', action = act.IncreaseFontSize },
-  { key = '-', mods = 'CTRL', action = act.DecreaseFontSize },
-  { key = '0', mods = 'CTRL', action = act.ResetFontSize },
+  -- Cmd+A Q, flechas, Cmd+Option+flechas, Cmd+[ y Cmd+]  (Windows: Shift+F13–F24)
+  { win = key('F13', 'SHIFT'), mac = key('a', 'SUPER'), action = select_all },
+  { win = key('F14', 'SHIFT'), mac = key('q', 'SUPER'), action = act.QuitApplication },
+  { win = key('F15', 'SHIFT'), mac = key('LeftArrow', 'SUPER'), action = act.ActivateTabRelative(-1) },
+  { win = key('F16', 'SHIFT'), mac = key('RightArrow', 'SUPER'), action = act.ActivateTabRelative(1) },
+  { win = key('F17', 'SHIFT'), mac = key('UpArrow', 'SUPER'), action = act.ScrollByLine(-1) },
+  { win = key('F18', 'SHIFT'), mac = key('DownArrow', 'SUPER'), action = act.ScrollByLine(1) },
+  { win = key('F19', 'SHIFT'), mac = key('LeftArrow', 'SUPER|ALT'), action = act.ActivatePaneDirection 'Left' },
+  { win = key('F20', 'SHIFT'), mac = key('RightArrow', 'SUPER|ALT'), action = act.ActivatePaneDirection 'Right' },
+  { win = key('F21', 'SHIFT'), mac = key('UpArrow', 'SUPER|ALT'), action = act.ActivatePaneDirection 'Up' },
+  { win = key('F22', 'SHIFT'), mac = key('DownArrow', 'SUPER|ALT'), action = act.ActivatePaneDirection 'Down' },
+  -- Por posición: en el teclado español del Mac [ y ] se escriben con Option
+  -- en las dos teclas a la derecha de la P, y según qué Option componga
+  -- (CUSTOMIZE.MAC_OPTION_AS_META) el carácter cambiaría.
+  { win = key('F23', 'SHIFT'), mac = key('phys:LeftBracket', 'SUPER|ALT'), action = act.ActivatePaneDirection 'Prev' },
+  { win = key('F24', 'SHIFT'), mac = key('phys:RightBracket', 'SUPER|ALT'), action = act.ActivatePaneDirection 'Next' },
+
+  -- En Windows llegan de PowerToys sin cambio (Cmd = Alt, Cmd+Control = Ctrl+Alt).
+  { win = key('Enter', 'ALT'), mac = key('Enter', 'SUPER'), action = act.ToggleFullScreen },
+  { win = key('Enter', 'ALT|SHIFT'), mac = key('Enter', 'SUPER|SHIFT'), action = act.TogglePaneZoomState },
+  { win = key('LeftArrow', 'CTRL|ALT'), mac = key('LeftArrow', 'SUPER|CTRL'), action = act.AdjustPaneSize { 'Left', 3 } },
+  { win = key('RightArrow', 'CTRL|ALT'), mac = key('RightArrow', 'SUPER|CTRL'), action = act.AdjustPaneSize { 'Right', 3 } },
+  { win = key('UpArrow', 'CTRL|ALT'), mac = key('UpArrow', 'SUPER|CTRL'), action = act.AdjustPaneSize { 'Up', 3 } },
+  { win = key('DownArrow', 'CTRL|ALT'), mac = key('DownArrow', 'SUPER|CTRL'), action = act.AdjustPaneSize { 'Down', 3 } },
+  { win = key('Home', 'ALT'), mac = key('Home', 'SUPER'), action = act.ScrollToTop },
+  { win = key('End', 'ALT'), mac = key('End', 'SUPER'), action = act.ScrollToBottom },
+  { win = key('PageUp', 'ALT'), mac = key('PageUp', 'SUPER'), action = act.ScrollByPage(-1) },
+  { win = key('PageDown', 'ALT'), mac = key('PageDown', 'SUPER'), action = act.ScrollByPage(1) },
+
+  -- En Windows PowerToys los envía como Ctrl+tecla.
+  { win = key('+', 'CTRL'), mac = key('+', 'SUPER'), action = act.IncreaseFontSize },
+  { win = key('-', 'CTRL'), mac = key('-', 'SUPER'), action = act.DecreaseFontSize },
+  { win = key('0', 'CTRL'), mac = key('0', 'SUPER'), action = act.ResetFontSize },
 }
 
 for i = 1, 9 do
-  table.insert(keys, { key = tostring(i), mods = 'CTRL', action = act.ActivateTab(i - 1) })
+  table.insert(layer, {
+    win = key(tostring(i), 'CTRL'),
+    mac = key(tostring(i), 'SUPER'),
+    action = act.ActivateTab(i - 1),
+  })
 end
 
 -- Cmd+G y Cmd+Shift+G sólo significan algo mientras se busca.
-local search_keys = {
-  { key = 'F21', action = act.CopyMode 'NextMatch' },
-  { key = 'F22', action = act.CopyMode 'PriorMatch' },
+local search_layer = {
+  { win = key 'F21', mac = key('g', 'SUPER'), action = act.CopyMode 'NextMatch' },
+  { win = key 'F22', mac = key('g', 'SUPER|SHIFT'), action = act.CopyMode 'PriorMatch' },
 }
+
+-- Cmd+letra que en macOS se dejan como en cualquier app: ocultar y minimizar.
+-- En Windows PowerToys los convierte en «minimizar» fuera de esta tabla.
+local MAC_NATIVE = { h = true, m = true }
+
+-- macOS: el equivalente de la F24 de Windows. Todo Cmd+letra y Cmd+Shift+letra
+-- sin función en la tabla (salvo MAC_NATIVE) no hace nada, también los que
+-- WezTerm trae de fábrica (Cmd+R recarga: usa CTRL+SHIFT+R).
+local function mac_unused(bound)
+  local out = {}
+  local function nop(k, mods)
+    if not bound[mods .. ' ' .. k] then
+      table.insert(out, { key = k, mods = mods, action = act.Nop })
+    end
+  end
+  for c = string.byte 'a', string.byte 'z' do
+    local k = string.char(c)
+    if not MAC_NATIVE[k] then nop(k, 'SUPER') end
+    nop(k, 'SUPER|SHIFT')
+  end
+  nop(',', 'SUPER')
+  return out
+end
 
 -- WezTerm en Windows (al menos hasta 20240203) sólo reconoce hasta F20: F21–F24
 -- le llegan como código crudo (VK 132–135) y `key = 'F21'` nunca coincide.
@@ -325,12 +371,37 @@ local function with_raw_twins(list)
   return out
 end
 
+-- Los atajos de una tabla para un sistema ('win' o 'mac').
+local function bindings_for(list, os_key)
+  local out = {}
+  for _, row in ipairs(list) do
+    local k = row[os_key]
+    if k then table.insert(out, { key = k.key, mods = k.mods, action = row.action }) end
+  end
+  return out
+end
+
 function M.apply(config)
-  -- La capa depende de PowerToys: fuera de Windows no hay nada que hacer.
-  if not wezterm.target_triple:find 'windows' then return end
+  local os_key
+  if wezterm.target_triple:find 'windows' then
+    os_key = 'win'
+  elseif wezterm.target_triple:find 'darwin' then
+    os_key = 'mac'
+  else
+    return
+  end
+
+  local main, search = bindings_for(layer, os_key), bindings_for(search_layer, os_key)
+  if os_key == 'win' then
+    main, search = with_raw_twins(main), with_raw_twins(search)
+  else
+    local bound = {}
+    for _, b in ipairs(main) do bound[(b.mods or '') .. ' ' .. b.key] = true end
+    for _, b in ipairs(mac_unused(bound)) do table.insert(main, b) end
+  end
 
   config.keys = config.keys or {}
-  for _, binding in ipairs(with_raw_twins(keys)) do
+  for _, binding in ipairs(main) do
     table.insert(config.keys, binding)
   end
 
@@ -345,7 +416,7 @@ function M.apply(config)
   tables.search_mode = tables.search_mode
     or (wezterm.gui and wezterm.gui.default_key_tables().search_mode)
     or {}
-  for _, binding in ipairs(with_raw_twins(search_keys)) do
+  for _, binding in ipairs(search) do
     table.insert(tables.search_mode, binding)
   end
   config.key_tables = tables

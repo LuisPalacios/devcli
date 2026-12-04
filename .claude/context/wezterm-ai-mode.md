@@ -8,7 +8,7 @@
 | --- | --- |
 | `dotfiles/wezterm.lua` | The super-config (~750 lines, sectioned §0-§9). **Repo is the single source of truth — edit here, never edit `~/.config/wezterm/wezterm.lua` directly.** |
 | `~/.config/wezterm/wezterm.lua` | Deployment artifact written by `install/03-dotfiles.{sh,ps1}` from `dotfiles/wezterm.lua`. Treat as read-only. |
-| `dotfiles/custom_keys.lua` | Default `custom_keys` module loaded by §9 (Windows-only Mac/iTerm2-style layer paired with PowerToys). Deployed by `install/05-customkeys.ps1`, not `03-dotfiles`. See `.claude/context/custom-keys.md`. |
+| `dotfiles/custom_keys.lua` | Default `custom_keys` module loaded by §9 (iTerm2 shortcuts: macOS via direct SUPER bindings, Windows via the PowerToys F13–F24 layer). Deployed by `install/05-customkeys.{sh,ps1}`, not `03-dotfiles`. See `.claude/context/custom-keys.md`. |
 | `dotfiles/wezterm.sh` | Vendored verbatim from `tmp/wezterm/assets/shell-integration/wezterm.sh`. WezTerm's published OSC-7 + OSC-133 helper. |
 | `~/.config/wezterm/window_state.json` | Runtime state (pixel size + maximized). NOT in git. Created/updated by the §6 `window-resized` handler. |
 | `install/tools.json` | WezTerm install entry (`scoop` Win, `brew --cask` mac, `github-deb` Linux; tag `dev`). |

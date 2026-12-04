@@ -2,7 +2,7 @@
 
 Si vienes del Mac, esta capa hace que un teclado de PC se use **con los mismos dedos**: Cmd+C copia, Cmd+Q cierra la app, Option+2 escribe `@`, y dentro de WezTerm tienes los atajos de fábrica de iTerm2. Funciona en todas las apps y, dentro de WezTerm, sin pisar Ctrl+C.
 
-Es **opcional** y sólo para Windows. Cambia lo que hacen Alt y Win, así que devcli no la activa si no se lo pides.
+En Windows es **opcional**: cambia lo que hacen Alt y Win, así que devcli no la activa si no se lo pides. En macOS, los atajos de iTerm2 dentro de WezTerm se instalan siempre, con la misma tabla (ver [En macOS](#en-macos)), así que los dedos hacen lo mismo en los dos sistemas.
 
 ## Activarla, desactivarla
 
@@ -131,6 +131,32 @@ Los códigos de estas teclas son los de la disposición española ISO. Con otra 
 
 Siguen funcionando los atajos propios de devcli: CTRL+SHIFT+A copia todo el historial, CTRL+SHIFT+E cambia el tema, CTRL+SHIFT+T elige el shell y Shift+Enter inserta una línea en Claude Code. Ver [wezterm.md](wezterm.md).
 
+## En macOS
+
+La tabla de arriba vale tal cual en el Mac: `custom_keys.lua` tiene una sola lista de atajos y, para cada uno, cómo llega en cada sistema. En Windows llega como F13–F24 desde PowerToys; en macOS, Cmd ya es Cmd (SUPER en WezTerm) y cada atajo se asigna directamente. Cuando añades o cambias un atajo, cambia en los dos.
+
+`bootstrap.sh` lo instala **siempre** en macOS (fase **05 · Atajos de teclado**), porque allí sólo cambia atajos dentro de WezTerm: no toca el sistema ni instala nada. Con la misma regla que en Windows, no pisa tus cambios.
+
+```bash
+# No instalarlo (se recuerda; no borra nada, ver «Volver atrás»)
+bash <(curl -fsSL https://raw.githubusercontent.com/LuisPalacios/devcli/main/bootstrap.sh) -k off
+
+# Volver a instalarlo, o reescribirlo aunque lo hayas editado (con copia)
+bash <(curl -fsSL https://raw.githubusercontent.com/LuisPalacios/devcli/main/bootstrap.sh) -k on
+bash <(curl -fsSL https://raw.githubusercontent.com/LuisPalacios/devcli/main/bootstrap.sh) -k force
+```
+
+Diferencias con Windows, todas para respetar lo habitual en el Mac:
+
+- **Cmd+H y Cmd+M** ocultan y minimizan WezTerm, como cualquier app del Mac.
+- **Cmd+R** no hace nada (WezTerm lo trae para recargar la configuración; usa CTRL+SHIFT+R). El resto de Cmd+letra sin función tampoco, igual que en Windows.
+- **Cmd+9** va a la pestaña 9, igual que Ctrl+9 en Windows (WezTerm traía «la última»).
+- **Símbolos y atajos fuera de WezTerm**: los da el propio macOS. Option+2 escribe `@` si Option compone caracteres; en WezTerm eso depende de `MAC_OPTION_AS_META` (sección §0 de `wezterm.lua`, por defecto compone el Option izquierdo).
+
+### Con un teclado de PC por Synergy
+
+Si controlas el Mac con el teclado de un PC con Windows a través de [Synergy](https://symless.com/synergy), cambia los modificadores del Mac en el servidor Synergy (ajustes del equipo Mac → teclas modificadoras): **Alt → Super** y **Super → Alt**. Así, la tecla junto al espacio llega al Mac como Cmd y la tecla Win como Option: las mismas posiciones que la capa de Windows, y los mismos dedos en las dos máquinas.
+
 ## Limitaciones conocidas
 
 - **Alt ya no abre los menús** de las apps.
@@ -158,7 +184,7 @@ El bootstrap no aplica el mapa si el editor está abierto.
 
 - **WezTerm:** edita `~/.config/wezterm/custom_keys.lua`. Es la ranura de personalización de `wezterm.lua` (sección §9), que es igual en todas las máquinas: cualquier módulo que devuelva una tabla con `apply(config)` vale. Para no usar nada: `return { apply = function() end }`.
 - **PowerToys:** cambia el mapa en el editor de Keyboard Manager o, para que viaje con tu fork, edita las tablas de [`install/build-custom-keys.ps1`](../install/build-custom-keys.ps1) y regenera `dotfiles/custom_keys.powertoys.json` (`-Check` comprueba que está al día).
-- En los dos casos devcli **no pisa tus cambios**: recuerda lo que desplegó y, si el fichero ya no coincide, avisa y lo deja. `-CustomKeys force` lo reescribe (con copia).
+- En los dos casos devcli **no pisa tus cambios**: recuerda lo que desplegó y, si el fichero ya no coincide, avisa y lo deja. `-CustomKeys force` (o `bootstrap.sh -k force` en macOS) lo reescribe, con copia.
 
 ## Volver atrás
 
@@ -171,7 +197,9 @@ Ver [desinstalar.md](desinstalar.md#atajos-estilo-mac-custom_keys).
 - **Generador en PowerShell y JSON commiteado.** devcli no exige Python en Windows. El generador tiene las tablas legibles arriba y valida el mapa (sin duplicados y sin tocar AltGr: el código 18, «cualquier Alt», también coincide con AltGr). Lo que se despliega es el JSON generado, revisable en cada commit.
 - **PowerToys sólo con la capa**, instalado por usuario: no hace falta ser administrador para instalarlo. La elevación se recomienda (sin ella los atajos no actúan en ventanas de administrador) y se pide en cada bootstrap, pero no se activa sola: necesita administrador y el aviso de Windows, y un usuario estándar no puede activarla.
 - **Nombres en pareja:** `custom_keys.lua` y `custom_keys.powertoys.json`.
-- **Sólo Windows.** En macOS Cmd ya es SUPER en WezTerm; el gancho de `wezterm.lua` funciona en los tres sistemas, pero el `custom_keys.lua` de serie no hace nada fuera de Windows.
+- **Una tabla, dos sistemas.** Cada atajo se declara una vez con su tecla de Windows (la F que envía PowerToys) y su atajo del Mac (SUPER directo). Así no se desincronizan. En Linux el módulo no hace nada.
+- **En macOS siempre, en Windows a petición.** El motivo del opt-in de Windows (cambiar Alt y Win en todo el sistema, instalar PowerToys) no existe en el Mac, donde sólo cambian atajos dentro de WezTerm. `-k off` sigue disponible y se recuerda.
+- **Cmd+[ y Cmd+] por posición física** en el Mac (`phys:LeftBracket` / `phys:RightBracket`): en el teclado español esos caracteres se escriben con Option, y el carácter dependería de qué Option compone.
 - **Símbolos según la disposición**, porque sus códigos de tecla son los del teclado español ISO.
 - **F13–F24 dentro de WezTerm**, y no Ctrl+Shift, porque `wezterm.lua` ya usa CTRL+SHIFT+A, E y T.
 
@@ -207,3 +235,17 @@ Una tecla sólo cuenta como probada cuando la pulsas.
 - [ ] Con 3 paneles, Cmd+W pregunta. Con «n» no cambia nada; con «y» los 2 que quedan se igualan
 - [ ] Cmd+Enter pone pantalla completa
 - [ ] CTRL+SHIFT+A sigue copiando todo el historial
+
+**En WezTerm en macOS** (teclado de Mac, o de PC por Synergy)
+
+- [ ] Escribe `ping localhost`: Cmd+C no lo para y Control+C sí
+- [ ] Cmd+D divide a la derecha y Cmd+Shift+D hacia abajo, con paneles iguales
+- [ ] Con 3 paneles, Cmd+W pregunta y cierra sólo el panel (no la pestaña); los 2 que quedan se igualan
+- [ ] Cmd+Option+flechas mueve entre paneles; Cmd+Option+tecla `` ` `` / tecla `+` va al anterior / siguiente
+- [ ] Cmd+Control+flechas cambia el tamaño del panel
+- [ ] Cmd+← / → cambia de pestaña; Cmd+↑ / ↓ desplaza una línea
+- [ ] Cmd+Enter pone pantalla completa y Cmd+Shift+Enter maximiza el panel
+- [ ] Cmd+F busca, Cmd+G y Cmd+Shift+G saltan entre coincidencias
+- [ ] Cmd+K limpia pantalla e historial; Cmd+A selecciona todo
+- [ ] Cmd+B, Cmd+R o Cmd+X no escriben nada en el terminal
+- [ ] Option+2 escribe `@`; Ctrl+Cmd+N sigue abriendo el Modo IA

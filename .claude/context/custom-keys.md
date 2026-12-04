@@ -1,4 +1,4 @@
-# custom_keys — Mac-style keyboard layer for Windows (context)
+# custom_keys — iTerm2 shortcuts in WezTerm: Mac-style layer for Windows + direct bindings on macOS (context)
 
 **Audience**: future sessions touching the `custom_keys` feature. Read BEFORE changing any file in the map below. User-facing doc: `docs/teclado-mac.md` (Spanish, has the full key map, limitations, real-keyboard test checklist and the D1–D8 rationale).
 
@@ -9,7 +9,8 @@
 | Path | What it is |
 | --- | --- |
 | `dotfiles/wezterm.lua` §9 | Generic, cross-platform hook. If `<config_dir>/custom_keys.lua` exists: `loadfile` + `pcall(chunk)` + check it returns a table with `apply`, then `pcall(mod.apply, config)`. Any failure → `wezterm.log_error`, config stays alive. Runs last (after §7/§8) so it can extend `config.keys`. |
-| `dotfiles/custom_keys.lua` | Default module (Windows-only behaviour): F13–F24 / Shift+F13–F24 action table, keys that arrive unchanged (Alt+Enter, Ctrl+Alt+arrows, Alt+Home/End/PgUp/PgDn, Ctrl+1–9, Ctrl++/−/0), pane equalizer (`M.split`, `M.close`), `search_mode` F21/F22. `apply` is a no-op outside Windows. |
+| `dotfiles/custom_keys.lua` | Default module. ONE shared table (`layer` + `search_layer`): each row = action + `win` key (F13–F24 / Shift+F13–F24 from PowerToys, or keys that arrive unchanged: Alt+Enter, Ctrl+Alt+arrows, Alt+Home/End/PgUp/PgDn, Ctrl+1–9, Ctrl++/−/0) + `mac` key (direct SUPER combo). `apply` picks the column by `target_triple` (windows → `win` + `with_raw_twins`; darwin → `mac` + `mac_unused` Nops); no-op on Linux. Also the pane equalizer (`M.split`, `M.close`). |
+| `install/05-customkeys.sh` | macOS phase (Bash 3.2). Deploys only the `.lua`, same seed policy/state/backups as the `.ps1`. `bootstrap.sh` drops it from the phase list on non-macOS. Env overrides for tests: `DEVCLI_STATE_FILE`, `DEVCLI_BACKUP_ROOT`, `DEVCLI_WEZTERM_DIR`. |
 | `dotfiles/custom_keys.powertoys.json` | GENERATED Keyboard Manager map (155 shortcuts: 94 global, 61 `targetApp: wezterm-gui`). Never hand-edit; regenerate. |
 | `install/build-custom-keys.ps1` | Generator (PS7). Tables `Get-GlobalRemaps` / `Get-TerminalRemaps`, `Test-RemapList` (no duplicate key sets; VK 165 AltGr and VK 18 any-Alt forbidden as source), fixed renderer (2-space, LF, no BOM). `-Check` exits 1 if the JSON is stale or the map invalid. |
 | `install/05-customkeys.ps1` | Windows-only phase (no `.sh` twin; `bootstrap.sh` globs `[0-9][0-9]-*.sh`). Params let you point it at scratch dirs: `-StateFile -BackupRoot -WezTermDir -PowerToysDataDir -NoPowerToysProcess`. |
@@ -26,6 +27,14 @@ WezTerm on Windows (20240203) only decodes F13–F20 as `Physical(Fn)`; F21–F2
 
 VK codes: LWin 91, LShift 160, LCtrl 162, LAlt 164, RAlt/AltGr 165, F13–F24 = 124–135. Spanish ISO symbol keys: 186 ` 187 + 188 , 189 - 191 ç 192 ñ 220 º 222 ´.
 
+## macOS (decision 2026-12-04, replaces the old «D6: Windows only»)
+
+- **Always on macOS**, opt-out with `bootstrap.sh -k off` (persisted in `state.json`; absent `customKeys.enabled` = on). Rationale: the Windows opt-in exists because the layer remaps Alt/Win system-wide and installs PowerToys; on macOS it only changes WezTerm bindings. `-k on|force` work as on Windows; `off` deletes nothing.
+- **Same fingers on both OSes**: Cmd = SUPER, Option = ALT. Works with a Mac keyboard and with a PC keyboard driving the Mac through Synergy when the Mac client's modifiers are remapped Alt→Super, Super→Alt (physical Alt next to space → Cmd, Win → Option: the same positions as the PowerToys layer). Nothing Synergy-specific in code.
+- **Mac differences** (kept native): Cmd+H/M not bound (hide/minimize). All other unbound Cmd+letter / Cmd+Shift+letter / Cmd+, → `Nop` (`mac_unused`, the F24 equivalent; overrides WezTerm's Cmd+R reload). Cmd+W overrides WezTerm's CloseCurrentTab with close-pane + equalize; Cmd+K overrides ScrollbackOnly; Cmd+9 → tab 9 (WezTerm default was last tab).
+- **Cmd+Option+[ / ]** bound by position (`phys:LeftBracket` / `phys:RightBracket`, the two keys right of P): on Spanish ISO `[`/`]` need Option, and composition depends on `MAC_OPTION_AS_META`.
+- **Unverified on a real keyboard** until the checklist in `docs/teclado-mac.md` («En WezTerm en macOS») is done: whether macOS or other apps grab Cmd+Ctrl+arrows / Cmd+Enter, and that `phys:` matches with Option held.
+
 ## Phase 05 behaviour (settled decisions)
 
 - **D1 opt-in, persistent**: `on`/`force` set `enabled=true`, `off` sets false, absent keeps the stored value (default off). Off → phase prints `desactivada (bootstrap -CustomKeys on)` and touches nothing.
@@ -36,13 +45,15 @@ VK codes: LWin 91, LShift 160, LCtrl 162, LAlt 164, RAlt/AltGr 165, F13–F24 = 
 - **Editor open** (`PowerToys.KeyboardManagerEditorUI` WinUI3 or classic `PowerToys.KeyboardManagerEditor`) → warn, skip map + shortcut (the `.lua` is still deployed).
 - **Reload**: map only → `EventWaitHandle.OpenExisting('PowerToys_KeyboardManager_Event_Settings').Set()` (verified: openable from a non-elevated process even when PowerToys runs elevated). Shortcut changed → stop + start via the `\PowerToys\Autorun for <user>` task (keeps elevation without UAC) or the exe. Verified on PowerToys 0.102 running elevated: a non-elevated bootstrap COULD stop it, and the autorun task brought it back elevated. If stopping ever fails → `DEVCLI_CUSTOMKEYS_RESTART=1` and the summary asks the user to restart it.
 - **D8 symbols**: included only if `HKCU:\Keyboard Layout\Preload\1` (resolved through `Substitutes`) is `0000040a`/`00000c0a`; otherwise global entries whose target starts with `165;` are dropped (94 → 82) and the JSON is re-rendered with `ConvertTo-Json` (hash is of what was written, so still idempotent).
-- **D6**: `custom_keys.lua` deploys only on Windows (phase 05), not via `03-dotfiles.json`.
+- **D6** (revised 2026-12-04): `custom_keys.lua` is never deployed via `03-dotfiles.json` (it overwrites; this file needs the seed policy). Phase 05 deploys it: `.ps1` on Windows (opt-in), `.sh` on macOS (always). See «macOS» above.
 
 ## Testing
 
 - Generator: `pwsh -NoProfile -File install/build-custom-keys.ps1 -Check`.
 - Hook: `wezterm --config-file <dir>/wezterm.lua show-keys --lua` with no / broken / non-table / throwing / valid `custom_keys.lua` next to it. (Note: with `--config-file`, `package.path` still points to `~/.config/wezterm`, which is why the hook uses `loadfile`, not `require`.)
 - Phase dry run: call `install/05-customkeys.ps1` with all path params pointing at a scratch dir plus `-NoPowerToysProcess`, `$env:SETUP_DIR` = clone, `$env:DEVCLI_CUSTOM_KEYS` = mode.
+- macOS phase: run `/bin/bash install/05-customkeys.sh` (Bash 3.2) with `DEVCLI_STATE_FILE`, `DEVCLI_BACKUP_ROOT`, `DEVCLI_WEZTERM_DIR`, `DEVCLI_UX_LOG_FILE` in a scratch dir and `DEVCLI_CUSTOM_KEYS` = mode; with `DEVCLI_DRY_RUN=1` + `DEVCLI_DRY_RUN_FILE` it must only write notes.
+- Both OS columns from a Mac: a scratch `wezterm.lua` that sets `wezterm.target_triple = 'x86_64-pc-windows-msvc'` (or `aarch64-apple-darwin`) before `dofile(config_dir .. '/custom_keys.lua').apply(config)`, then `wezterm --config-file … show-keys --lua`. The Windows output must stay byte-identical when refactoring the table (verified 2026-12-04 against the pre-refactor module).
 - Pane equalizer: an external Lua harness (not in the repo) that loads `dotfiles/custom_keys.lua`, splits in many layouts and logs pane sizes. Known pre-existing limits: some 5-column and mixed 6-column orders end uneven (one mixed order leaves a 0-width pane on a 241-col window).
 - Keys only count as tested when pressed on a real keyboard (checklist in `docs/teclado-mac.md`).
 

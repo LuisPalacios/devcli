@@ -76,8 +76,15 @@ Remove-Item -Recurse -Force "$env:USERPROFILE\.devcli"
 
 ### Atajos estilo Mac (`custom_keys`)
 
-Sólo si activaste `bootstrap.ps1 -CustomKeys on` (Windows). Ver
-[teclado-mac.md](teclado-mac.md).
+Ver [teclado-mac.md](teclado-mac.md).
+
+**macOS** (se instalan siempre):
+
+1. Que los siguientes bootstraps no los instalen: `bootstrap.sh -k off`.
+2. Borra `~/.config/wezterm/custom_keys.lua`. Si tenías uno tuyo antes, está
+   en `~/.config/devcli/backups/custom-keys-<fecha>/`.
+
+**Windows** (sólo si activaste `bootstrap.ps1 -CustomKeys on`):
 
 1. Que los siguientes bootstraps no los apliquen: `bootstrap.ps1 -CustomKeys off`.
    Esto **no** deshace nada por sí solo.

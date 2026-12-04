@@ -30,7 +30,9 @@ OPCIONES:
       --diag             Con -p server: añade tcpdump, iperf3 y socat
   -r, --reclone          Forzar descarga limpia del repo (borra ~/.devcli y vuelve a clonar)
   -v, --verbose          Mostrar todo el output bruto de las herramientas (apt, scoop, curl…)
-  -k, --custom-keys MODO Atajos estilo Mac: on, off, force (sólo Windows, desde Git Bash)
+  -k, --custom-keys MODO Atajos de iTerm2 en WezTerm: on, off, force. En macOS
+                         se instalan siempre (off los deja de instalar); en
+                         Windows (desde Git Bash) sólo con on
   -h, --help             Mostrar esta ayuda
 
 PERFILES:
@@ -282,8 +284,8 @@ detect_os_type
 detect_root_user
 resolve_profile
 
-if [[ -n "$CUSTOM_KEYS" ]]; then
-  echo "Aviso: -k/--custom-keys sólo aplica en Windows; se ignora."
+if [[ -n "$CUSTOM_KEYS" && "$OS_TYPE" != "macos" ]]; then
+  echo "Aviso: -k/--custom-keys sólo aplica en macOS y Windows; se ignora."
 fi
 
 # Modo simulación: las notas de lo que se haría van a un directorio temporal
@@ -449,6 +451,8 @@ export SETUP_LANG
 export DEVCLI_PROFILE
 export DEVCLI_VERBOSE
 export DEVCLI_DIAG
+DEVCLI_CUSTOM_KEYS="$CUSTOM_KEYS"
+export DEVCLI_CUSTOM_KEYS
 
 # Cargar la capa UX y arrancar la sesión visual.
 # shellcheck disable=SC1091
@@ -479,8 +483,13 @@ banner_profile="$banner_profile$PROFILE_NOTE"
 [[ "$DEVCLI_DRY_RUN" == 1 ]] && banner_profile="$banner_profile · SIMULACIÓN"
 ux_banner "$os_label" "$banner_profile"
 
-# Contar las fases para pasar PHASE_NUM/PHASE_TOTAL a cada una.
-PHASE_FILES=( [0-9][0-9]-*.sh )
+# Contar las fases para pasar PHASE_NUM/PHASE_TOTAL a cada una. La de
+# atajos de teclado (custom_keys) sólo existe en macOS.
+PHASE_FILES=()
+for f in [0-9][0-9]-*.sh; do
+  [[ "$f" == "05-customkeys.sh" && "$OS_TYPE" != "macos" ]] && continue
+  PHASE_FILES+=("$f")
+done
 PHASE_TOTAL=${#PHASE_FILES[@]}
 export PHASE_TOTAL
 

@@ -262,7 +262,9 @@ return M
 - Sin el fichero no pasa nada.
 - Si tiene un error, sale en el overlay de depuración (`CTRL+SHIFT+L`) y el
   resto de la configuración sigue funcionando.
-- En Windows, `bootstrap.ps1 -CustomKeys on` instala uno de serie: la mitad
+- devcli instala uno de serie con los atajos de iTerm2 (Cmd+D divide, Cmd+W
+  cierra el panel, Cmd+Option+flechas…): en macOS siempre (`-k off` para no
+  instalarlo) y en Windows con `bootstrap.ps1 -CustomKeys on`, como mitad
   WezTerm de los [atajos estilo Mac](teclado-mac.md). devcli no lo pisa si lo
   editas.
 

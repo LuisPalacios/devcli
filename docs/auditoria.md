@@ -19,7 +19,7 @@ resumen final.
 | 02 | [`install/02-packages.sh`](../install/02-packages.sh) | [`install/02-packages.ps1`](../install/02-packages.ps1) | Herramientas CLI según el perfil (`fzf`, `bat`, `lsd`, `ripgrep`, `fd`, ...). |
 | 03 | [`install/03-dotfiles.sh`](../install/03-dotfiles.sh) | [`install/03-dotfiles.ps1`](../install/03-dotfiles.ps1) | Copia los dotfiles a `$HOME` (`.zshrc`, `.tmux.conf`, prompt, ...) y fija `attribution` vacío en `~/.claude/settings.json` (Claude Code sin coautor en commits). |
 | 04 | [`install/04-localtools.sh`](../install/04-localtools.sh) | [`install/04-localtools.ps1`](../install/04-localtools.ps1) | Copia los scripts auxiliares a `~/bin` (`e`, `s`, `confcat`, `nerd-setup`, `nerd-verify`). |
-| 05 | — | [`install/05-customkeys.ps1`](../install/05-customkeys.ps1) | Sólo con `-CustomKeys on`: instala PowerToys si falta, despliega `custom_keys.lua` y el mapa de Keyboard Manager sin pisar tus ediciones (copia de seguridad en `~/.config/devcli/backups/`), y recarga PowerToys. Sin la opción, no toca nada. Ver [teclado-mac.md](teclado-mac.md). |
+| 05 | [`install/05-customkeys.sh`](../install/05-customkeys.sh) (sólo macOS) | [`install/05-customkeys.ps1`](../install/05-customkeys.ps1) | Atajos de iTerm2 en WezTerm (`custom_keys.lua`), sin pisar tus ediciones (copia de seguridad en `~/.config/devcli/backups/`). **macOS:** siempre, salvo `-k off`; sólo copia `custom_keys.lua`. **Windows:** sólo con `-CustomKeys on`; además instala PowerToys si falta, despliega el mapa de Keyboard Manager y recarga PowerToys. Ver [teclado-mac.md](teclado-mac.md). |
 
 ### Con el perfil `server`
 

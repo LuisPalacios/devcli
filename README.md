@@ -77,6 +77,8 @@ Es opcional: añade `-k on` (Git Bash) o `-CustomKeys on` (PowerShell) la primer
 bash <(curl -fsSL https://raw.githubusercontent.com/LuisPalacios/devcli/main/bootstrap.sh) -k on
 ```
 
+En el Mac, WezTerm trae los mismos atajos de iTerm2 sin hacer nada (`-k off` si no los quieres), así que los dedos hacen lo mismo en los dos equipos, también si controlas el Mac con el teclado del PC por Synergy.
+
 Detalles, mapa completo y limitaciones en [docs/teclado-mac.md](docs/teclado-mac.md).
 
 ## Documentación
@@ -90,7 +92,7 @@ Detalles, mapa completo y limitaciones en [docs/teclado-mac.md](docs/teclado-mac
 | [Requisitos Linux/macOS](docs/requisitos-unix.md) | Linux Debian/Ubuntu, macOS con Homebrew, WSL2. `sudo` sin contraseña. |
 | [Troubleshooting](docs/troubleshooting.md) | Iconos rotos, fallos de instalación de una herramienta concreta, antivirus, modo verbose, log file. |
 | [Auditoria](docs/auditoria.md) | Para auditar el bootstrap antes de ejecutarlo: fases, JSONs, contrato de errores. |
-| [Atajos estilo Mac](docs/teclado-mac.md) | *(Windows, opcional)* Teclado de PC (sobremesa o portátil) con los atajos del Mac y de iTerm2, vía PowerToys + WezTerm (`-k on` / `-CustomKeys on`). |
+| [Atajos estilo Mac](docs/teclado-mac.md) | *(Windows, opcional)* Teclado de PC (sobremesa o portátil) con los atajos del Mac y de iTerm2, vía PowerToys + WezTerm (`-k on` / `-CustomKeys on`). En macOS, los mismos atajos de iTerm2 en WezTerm, siempre. |
 | [Desinstalar](docs/desinstalar.md) | Cómo dar marcha atrás: qué tocó devcli y cómo revertirlo. |
 | [Deuda técnica](docs/deuda-tecnica.md) | Lo que se sabe que falta o está mal y aún no se ha arreglado. |
 

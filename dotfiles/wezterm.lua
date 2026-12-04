@@ -1176,9 +1176,11 @@ config.mouse_bindings = {
 -- sigue funcionando: un fallo ahí nunca devuelve WezTerm a la config de
 -- fábrica.
 --
--- devcli trae uno de serie para Windows (bootstrap.ps1 -CustomKeys on): la
--- mitad WezTerm de la capa de atajos estilo Mac/iTerm2 de PowerToys. Puedes
--- editarlo, sustituirlo o vaciarlo; devcli no lo pisa si lo has cambiado.
+-- devcli trae uno de serie con los atajos de iTerm2: en macOS lo instala
+-- siempre (bootstrap.sh -k off para no hacerlo) y en Windows con
+-- bootstrap.ps1 -CustomKeys on, como mitad WezTerm de la capa de PowerToys.
+-- Puedes editarlo, sustituirlo o vaciarlo; devcli no lo pisa si lo has
+-- cambiado.
 
 -- Se carga por ruta (loadfile) y no con require: package.path no siempre
 -- apunta a config_dir (p.ej. con `wezterm --config-file`).
