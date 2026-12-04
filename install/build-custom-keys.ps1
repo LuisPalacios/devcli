@@ -61,9 +61,11 @@ function Get-GlobalRemaps {
     foreach ($key in @($DIGITS) + @($KEY_PLUS, $KEY_MINUS, $KEY_COMMA)) {
         $r.Add((Map ($CMD, $key) ($LCTRL, $key)))
     }
-    # Capturas de pantalla.
+    # Captura de pantalla completa. Cmd+Shift+4 (captura de una zona) se deja
+    # libre a propósito: Alt+Shift+4 llega tal cual y lo puede usar como atajo
+    # una herramienta de capturas (ShareX, por ejemplo). La del sistema sigue
+    # en Win+Shift+S.
     $r.Add((Map ($CMD, $LSHIFT, (K '3')) ($LWIN, $PRINT_SCREEN)))
-    $r.Add((Map ($CMD, $LSHIFT, (K '4')) ($LWIN, $LSHIFT, (K 'S'))))
     # Escritorios virtuales con una mano (º, a la izquierda del 1): el pulgar
     # izquierdo pulsa Alt, o Win+Alt a la vez, y el meñique la º.
     $r.Add((Map ($CMD, $KEY_ORDINAL)          ($LWIN, $LCTRL, $RIGHT)))   # escritorio siguiente

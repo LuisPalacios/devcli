@@ -404,12 +404,6 @@
         "newRemapKeys": "91;44"
       },
       {
-        "originalKeys": "164;160;52",
-        "exactMatch": true,
-        "operationType": 0,
-        "newRemapKeys": "91;160;83"
-      },
-      {
         "originalKeys": "164;220",
         "exactMatch": true,
         "operationType": 0,

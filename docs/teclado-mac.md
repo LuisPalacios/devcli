@@ -77,7 +77,7 @@ Por eso las dos mitades viven juntas en el repo: con PowerToys y sin el `.lua`, 
 | Cmd+Shift+Z | Alt+Shift+Z | Rehacer (Ctrl+Y) |
 | Cmd+Tab | Alt+Tab | Cambiar de app (de fábrica) |
 | Cmd+Shift+3 | Alt+Shift+3 | Captura de pantalla completa |
-| Cmd+Shift+4 | Alt+Shift+4 | Captura de una zona |
+| Cmd+Shift+4 | Alt+Shift+4 | Libre a propósito: llega tal cual, para que lo use una herramienta de capturas como ShareX (la de Windows sigue en Win+Shift+S) |
 | Cmd+º / Cmd+Option+º | Alt+º / Win+Alt+º | Escritorio virtual siguiente / anterior (Win+Ctrl+→ / Win+Ctrl+←) |
 | Cmd+← / → | Alt+flecha | Inicio / fin de línea |
 | Cmd+↑ / ↓ | Alt+flecha | Inicio / fin del documento |
