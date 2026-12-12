@@ -30,7 +30,6 @@ bash <(curl -fsSL https://raw.githubusercontent.com/LuisPalacios/devcli/main/boo
 **En un servidor, siempre el perfil `server`** (Linux Debian y derivados): el mismo entorno de shell, con paquetes del repositorio oficial de la distribución y sólo tres binarios verificados (`oh-my-posh`, `uv`, `pnpm`: versión fija y suma sha256 comprobada); sin repositorios de terceros, sin `curl | sh` y sin tocar `/etc`. Simula primero con `-n`:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/LuisPalacios/devcli/main/bootstrap.sh) -p server -n
 bash <(curl -fsSL https://raw.githubusercontent.com/LuisPalacios/devcli/main/bootstrap.sh) -p server
 ```
 
