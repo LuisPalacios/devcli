@@ -651,9 +651,15 @@ export KUBECONFIG="${HOME}/kubeconfig"
 # Si zoxide no está instalado (p.ej. una distribución que no lo trae en su
 # repositorio oficial), se usa el cd estándar sin avisar.
 if command -v zoxide >/dev/null 2>&1; then
-  # Inicializar zoxide para zsh
-  # Esto crea automáticamente los comandos: z, zi, y reemplaza cd con inteligencia
-  eval "$(zoxide init zsh)"
+  # Inicializar zoxide para zsh con '--cmd cd': 'cd' pasa a ser zoxide (si la
+  # ruta existe entra en ella; si no, salta al directorio frecuente que mejor
+  # coincida) y 'cdi' es la búsqueda interactiva. Sin '--cmd cd' zoxide sólo
+  # registra las visitas y crea 'z'/'zi', pero 'cd' sigue siendo el builtin.
+  # Mismo criterio que win.gitbash.bashrc. El hook por defecto (chpwd) es
+  # barato en zsh, no hace falta '--hook none' como en Git Bash.
+  eval "$(zoxide init zsh --cmd cd)"
+  # Mantener también 'z' y 'zi' por costumbre
+  alias z='cd' zi='cdi'
 fi
 
 # =============================================================================
